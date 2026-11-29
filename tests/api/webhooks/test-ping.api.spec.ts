@@ -34,7 +34,7 @@ test.describe('POST /api/v1/webhooks/{id}/test', { tag: ['@webhooks'] }, () => {
     expect(JSON.parse(delivery.payload)).toEqual({
       id: delivery.eventId,
       type: 'webhook.ping',
-      createdAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/),
+      createdAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/),
       data: { message: 'Webhook test from Awesome Testing', subscriptionId: receiver.subscription.id },
     });
 

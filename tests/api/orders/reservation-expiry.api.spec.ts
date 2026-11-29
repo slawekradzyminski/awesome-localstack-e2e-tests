@@ -9,7 +9,8 @@ import type { PageDto } from '@models/page';
 // Backend 3.21.0: stock deducted at checkout is a hold that ends at reservationExpiresAt (ORDERS_RESERVATION_TTL,
 // 30 minutes in the stacks). POST /api/v1/admin/orders/{id}/expire-reservation ends it now, as the expiry job would.
 const RESERVATION_TTL_MS = 30 * 60 * 1000;
-const UTC_MILLIS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+// ISO_INSTANT leaves out a zero fraction: about 1 in 1000 timestamps has no millis.
+const UTC_MILLIS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
 
 test.describe('Order reservations', { tag: ['@orders', '@reservations'] }, () => {
   test('a new order holds its stock for 30 minutes, the same deadline in every read - 201', async ({ shopper, admin }) => {
