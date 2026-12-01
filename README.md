@@ -51,7 +51,7 @@ lightweight profile).
 
 To keep your own stack on port 8081 running, start a second copy of the lightweight profile
 under another project name and other ports. Save this override next to the compose file, for
-example as `e2e-isolated.yml`:
+example as `e2e-isolated.yml` (`!override` needs Docker Compose 2.24 or later):
 
 ```yaml
 name: awesome-e2e
