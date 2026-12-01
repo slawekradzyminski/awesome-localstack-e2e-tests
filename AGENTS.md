@@ -1,8 +1,10 @@
 # Commerce e2e contributor guide
 
 Playwright API, UI and cross-service journey tests for the awesome-localstack commerce
-features (payments, gift cards, loyalty, VAT and currencies, search, tracking, webhooks).
-They run against a running stack, `http://localhost:8081` unless `APP_BASE_URL` says otherwise.
+features (payments, gift cards, loyalty, VAT and currencies, search, tracking, webhooks,
+courier deliveries, LLM chat).
+They run against a running stack, `http://localhost:8081` unless `APP_BASE_URL` says otherwise
+(README.md shows how to start an isolated stack on other ports).
 
 ## Layout
 
@@ -39,7 +41,7 @@ Imports use the tsconfig aliases `@api/*`, `@models/*`, `@pages/*`, `@support/*`
   against one stack share the pool.
 - **No sleeps.** Wait for state: web-first assertions, `expect.poll` with `ASYNC_TIMEOUT` and
   `POLL_INTERVALS` from `@config`, or the `waitFor*` helpers. `waitForTimeout` is a lint error.
-- **Stock is eventually consistent.** warehouse-service owns the stock ledger (1.6.0, backend 3.22.0).
+- **Stock is eventually consistent.** warehouse-service owns the stock ledger.
   Checkout and admin adjust are synchronous, but after a cancel, an expiry, a purchase receipt or a
   return restock the stock and the movements come back asynchronously (typically 5-15 s): use
   `admin.waitForStock` and `admin.waitForRestoredMovements`, never a single read.

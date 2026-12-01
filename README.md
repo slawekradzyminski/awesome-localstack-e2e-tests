@@ -21,10 +21,12 @@ depth, and the regression tests for every defect fixed in the older features are
 | Refunds and cancellations | backend event feed → payment-service and warehouse-service |
 | Accounts, identity and validation | backend |
 | Catalog, cart, coupons, orders, admin screens | backend + frontend |
-| QR codes and LLM chat | backend + frontend + ollama-mock |
+| QR codes | backend + frontend |
+| LLM chat and tool calling | llm-service (`/api/v1/ollama/*`, reads users and products through the backend's internal API) + frontend + ollama-mock |
 
-**822 tests**: 597 API, 219 UI and 6 journeys, plus 5 stack-health checks. They run in
-about 4 minutes with 4 workers against a laptop stack (about 600 MB of RAM for the whole
+**855 tests**: 620 API, 223 UI, 6 journeys and 6 stack-health checks (one per service
+behind the gateway: frontend, backend, payment-, warehouse-, notification- and delivery-service).
+`npx playwright test --list` prints the current count. They run in about 4 minutes with 4 workers against a laptop stack (about 600 MB of RAM for the whole
 lightweight profile).
 
 ## Run it
@@ -44,6 +46,39 @@ lightweight profile).
    npx playwright install chromium
    npx playwright test
    ```
+
+### Against an isolated stack
+
+To keep your own stack on port 8081 running, start a second copy of the lightweight profile
+under another project name and other ports. Save this override next to the compose file, for
+example as `e2e-isolated.yml` (`!override` needs Docker Compose 2.24 or later):
+
+```yaml
+name: awesome-e2e
+services:
+  gateway:
+    ports: !override
+      - "18081:80"
+  ollama-mock:
+    ports: !override
+      - "21434:11434"
+  backend:
+    environment:
+      APP_CORS_ALLOWED_ORIGIN_PATTERNS: http://localhost:18081,http://127.0.0.1:18081
+  llm-service:
+    environment:
+      APP_CORS_ALLOWED_ORIGIN_PATTERNS: http://localhost:18081,http://127.0.0.1:18081
+```
+
+```bash
+docker compose -f lightweight-docker-compose.yml -f e2e-isolated.yml up -d --wait
+APP_BASE_URL=http://localhost:18081 npx playwright test --workers=4
+docker compose -f lightweight-docker-compose.yml -f e2e-isolated.yml down -v
+```
+
+The browser's origin must be in the CORS list of both the backend and llm-service, because
+llm-service answers `/api/v1/ollama/*`. Without it on llm-service, the LLM chat UI tests get
+`403 Invalid CORS request` and empty answers, which looks like a product bug but is not.
 
 Useful variants:
 
