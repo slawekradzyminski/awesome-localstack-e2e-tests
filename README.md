@@ -17,6 +17,7 @@ depth, and the regression tests for every defect fixed in the older features are
 | Stock reservations that expire | backend → event feed → payment-service (void) and notification-service |
 | User webhooks with HMAC signatures | backend event feed → notification-service → built-in inbox |
 | Commerce emails (My notifications) | backend `notification.requested` → notification-service |
+| Courier deliveries and the tracking micro-frontend | backend commerce events → delivery-service → frontend `/orders/{id}/delivery` |
 | Refunds and cancellations | backend event feed → payment-service and warehouse-service |
 | Accounts, identity and validation | backend |
 | Catalog, cart, coupons, orders, admin screens | backend + frontend |

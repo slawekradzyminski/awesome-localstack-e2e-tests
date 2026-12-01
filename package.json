@@ -9,6 +9,7 @@
     "test:cart": "playwright test --grep @cart",
     "test:catalog": "playwright test --grep @catalog",
     "test:coupons": "playwright test --grep @coupons",
+    "test:deliveries": "playwright test --grep @deliveries",
     "test:fulfilment": "playwright test --grep @fulfilment",
     "test:fast": "playwright test --grep-invert @slow",
     "test:gift-cards": "playwright test --grep @gift-cards",
