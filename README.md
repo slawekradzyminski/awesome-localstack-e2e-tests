@@ -1,5 +1,9 @@
 # awesome-localstack e2e tests
 
+[![Commerce e2e](https://github.com/slawekradzyminski/awesome-localstack-e2e-tests/actions/workflows/commerce-e2e.yml/badge.svg?branch=main)](https://github.com/slawekradzyminski/awesome-localstack-e2e-tests/actions/workflows/commerce-e2e.yml)
+**[Latest test report](https://slawekradzyminski.github.io/awesome-localstack-e2e-tests/)**: the
+HTML report of the last run of `main`, with traces and screenshots of failed tests.
+
 The reference Playwright suite for [awesome-localstack](https://github.com/slawekradzyminski/awesome-localstack).
 It tests the application end to end through the public gateway: the API, the browser, and
 journeys that follow one order across every service. The commerce features are covered in
@@ -166,9 +170,14 @@ suite asserts.
 profile with the pinned images and runs typecheck, lint and all projects. The suite is split
 into four jobs, each with its own stack, because four workers and the stack compete for the
 runner's four cores: `api-1` and `api-2` halve the API project, `ui-1` and `ui-2` halve the
-browser projects (`ui` and `journeys`). Each job uploads its HTML report and traces as the
-artifact `playwright-report-<job>`. To test a new image pin before it reaches `main`,
-run the workflow by hand with `localstack_ref`.
+browser projects (`ui` and `journeys`). Each job uploads a blob report (results, traces and
+screenshots), and the `report` job merges the four into one HTML report: the artifact
+`playwright-report` and a summary on the run page (counts, failed and flaky tests).
+A run of `main` (a push, the nightly run at 03:30 UTC, or a manual run with the default
+`localstack_ref`) publishes that report to
+[GitHub Pages](https://slawekradzyminski.github.io/awesome-localstack-e2e-tests/), replacing the
+previous one; no history is kept. Pull requests do not publish. To test a new image pin before
+it reaches `main`, run the workflow by hand with `localstack_ref`.
 A change that touches only Markdown files (README, AGENTS.md, `bugs/*.md`) skips the stack
 and the suite; the run still concludes successfully. A newer push to the same branch or pull
 request cancels the running workflow, and each job is limited to 15 minutes.

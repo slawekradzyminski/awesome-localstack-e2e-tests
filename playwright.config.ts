@@ -14,7 +14,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   ...(process.env.CI ? { workers: 4 } : {}),
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
+  // CI runs the suite in four jobs; each writes a blob report, and the workflow's report job
+  // merges them into one HTML report that GitHub Pages publishes.
+  reporter: process.env.CI ? [['list'], ['blob']] : [['list']],
   timeout: 60_000,
   use: {
     baseURL: APP_BASE_URL,
