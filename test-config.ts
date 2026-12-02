@@ -14,7 +14,8 @@ export const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'LocalDemoAdmin123!'
 export const WAREHOUSE_USERNAME = process.env.WAREHOUSE_USERNAME ?? 'warehouse';
 export const WAREHOUSE_PASSWORD = process.env.WAREHOUSE_PASSWORD ?? 'warehouse';
 
-// Background work in the stack, and how long the tests wait for it:
+// Background work in the stack, and how long the tests wait for it (defaults; this repository's
+// CI shortens them with ci/fast-timers.compose.yml: settlement 3 s, feed polls 1 s):
 // - payment-service settles the delayed test cards after PAYMENT_SETTLEMENT_DELAY (10 s)
 // - its result reaches the backend through a retrying outbox (a few seconds)
 // - warehouse and payment poll the backend event feed every 5 s, events are offered 3 s after commit

@@ -1,0 +1,24 @@
+# Compose override for this repository's CI only: shorter background timers, so tests
+# that wait for asynchronous work finish sooner. Apply it after awesome-localstack's
+# lightweight profile:
+#
+#   docker compose -f lightweight-docker-compose.yml -f ../ci/fast-timers.compose.yml up -d --wait
+#
+# The tests poll for state rather than sleeping, so they pass with any timer values;
+# the published profile and the course keep the defaults (settlement 10 s, feed polls 5 s).
+# Card 0077 settles after 3 s, not 1 s, so the UI still shows "Processing" first.
+services:
+  payment-service:
+    environment:
+      PAYMENT_SETTLEMENT_DELAY: PT3S
+      PAYMENT_SETTLEMENT_INTERVAL: PT1S
+      PAYMENT_EVENTS_POLL_INTERVAL: PT1S
+  warehouse-service:
+    environment:
+      WAREHOUSE_EVENTS_POLL_INTERVAL: PT1S
+  notification-service:
+    environment:
+      NOTIFICATION_EVENTS_POLL_INTERVAL: PT1S
+  delivery-service:
+    environment:
+      EVENTS_POLL_INTERVAL: PT1S
