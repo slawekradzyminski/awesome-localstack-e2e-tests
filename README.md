@@ -168,14 +168,14 @@ suite asserts.
 
 `.github/workflows/commerce-e2e.yml` checks out awesome-localstack, starts the lightweight
 profile with the pinned images and runs typecheck, lint and all projects. The suite is split
-into four jobs, each with its own stack, because four workers and the stack compete for the
-runner's four cores: `api-1` and `api-2` halve the API project, `ui-1` and `ui-2` halve the
+into six jobs, each with its own stack, because four workers and the stack compete for the
+runner's four cores: `api-1` to `api-3` split the API project in three, `ui-1` to `ui-3` the
 browser projects (`ui` and `journeys`). Only the browser jobs install Chromium, from a cache
 keyed on the Playwright version. The stack starts with `ci/fast-timers.compose.yml` on top of the
 lightweight profile: card settlement after 3 s instead of 10 s and event-feed polls every second
 instead of every 5 s, which shortens the tests that wait for background work. The tests poll for
 state, so they pass with the default timers too. Each job uploads a blob report (results, traces and
-screenshots), and the `report` job merges the four into one HTML report: the artifact
+screenshots), and the `report` job merges the six into one HTML report: the artifact
 `playwright-report` and a summary on the run page (counts, failed and flaky tests).
 A run of `main` (a push, the nightly run at 03:30 UTC, or a manual run with the default
 `localstack_ref`) publishes that report to
