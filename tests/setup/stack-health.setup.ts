@@ -1,6 +1,7 @@
 import { test as setup } from '@playwright/test';
 import { expect } from '@support/expect';
-import { APP_BASE_URL } from '@config';
+import { APP_BASE_URL, E2E_MODE } from '@config';
+import { stackModeOf } from '@support/bug-mode';
 
 // Runs once before every project. A stopped or half-started stack fails here with one clear message
 // instead of failing every test with connection errors.
@@ -22,4 +23,14 @@ setup.describe('stack health', () => {
       await expect(response, `${service.name} at ${APP_BASE_URL}${service.path}`).toHaveStatus(200);
     });
   }
+
+  // The frontend's runtime configuration says whether planted training defects are on
+  // (awesome-localstack docs/BUG_MODE_PLAN.md). Normal specs only run on the normal stack, and
+  // planted specs assert the mode they were started for.
+  setup(`the stack runs in ${E2E_MODE} mode`, async ({ request }) => {
+    const response = await request.get('/config.js');
+    await expect(response, 'runtime configuration of the frontend').toHaveStatus(200);
+    const mode = stackModeOf(await response.text());
+    expect(mode, `E2E_MODE=${E2E_MODE}, but ${APP_BASE_URL} runs in ${mode} mode`).toBe(E2E_MODE);
+  });
 });
