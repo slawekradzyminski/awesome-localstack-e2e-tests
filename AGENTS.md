@@ -18,6 +18,7 @@ tests/setup/  stack-health project, a dependency of every other project
 tests/api/    one folder per feature, one spec per endpoint group
 tests/ui/     one folder per feature, data prepared through the API
 tests/journeys/ stories that follow an order through every service
+tests/planted/  one spec per planted training defect (bNN.spec.ts), both modes
 bugs/         one report per known defect; tests for open bugs are test.fixme
 ```
 
@@ -65,6 +66,13 @@ Imports use the tsconfig aliases `@api/*`, `@models/*`, `@pages/*`, `@support/*`
 - **Shared stack state.** Warehouse locations (KRK, GDN) are stack-wide: a test that asserts where its
   order's parcels are allocated, or switches a location, takes the `locations` fixture. It holds a
   cross-worker lock for the test and switches every location back on afterwards.
+- **Planted defects.** awesome-localstack's bug mode (`docker-compose.bugs.yml`) plants
+  training defects B01-B52. `tests/planted/bNN.spec.ts` covers one each, tagged `@planted` and
+  its feature, titled `BNN ...` after the correct behaviour. The expected value comes from
+  `expected({ normal, planted })` (`@support/bug-mode`), so the assertion stays unconditional:
+  the spec passes on the normal stack and on the bug-mode stack (`E2E_MODE=bugs`), and fails
+  when a defect leaks into normal mode or disappears from bug mode. Both values are concrete;
+  never `not.toBe(normal)`. These are not `bugs/` reports and never `test.fixme`.
 - **Bugs.** A failing behaviour that is a product defect gets a report in `bugs/` and the
   test stays, marked `test.fixme(true, 'bugs/<file>.md')` as its first line. Do not weaken
   the assertion to make it pass; remove the fixme when the bug is fixed.
@@ -77,6 +85,7 @@ npx playwright test --workers=3                # everything (stack-health runs f
 npx playwright test --project=ui --repeat-each=2
 npm run test:fast                              # skips @slow
 npm run test:payments                          # one feature (see package.json)
+E2E_MODE=bugs npx playwright test               # planted specs against a bug-mode stack
 ```
 
 On a loaded laptop, lower `--workers` before suspecting a change; a test that fails only under load is

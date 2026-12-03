@@ -21,6 +21,7 @@
     "test:notifications": "playwright test --grep @notifications",
     "test:orders": "playwright test --grep @orders",
     "test:payments": "playwright test --grep @payments",
+    "test:planted": "playwright test --project=planted",
     "test:qr": "playwright test --grep @qr",
     "test:reservations": "playwright test --grep @reservations",
     "test:search": "playwright test --grep @search",
