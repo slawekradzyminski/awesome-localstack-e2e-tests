@@ -13,11 +13,12 @@ export function generateUser(): UserRegisterDto {
   };
 }
 
-// Faker can return names shorter than the API's minimum of four characters.
+// Faker can return names shorter than the API's minimum of four characters. At least five, so a
+// generated user also signs up on the bug-mode stack (tests/planted/b16.spec.ts covers the boundary).
 function generateName(createName: () => string): string {
   let name: string;
   do {
     name = createName();
-  } while (name.length < 4 || name.length > 255);
+  } while (name.length < 5 || name.length > 255);
   return name;
 }

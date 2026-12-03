@@ -99,6 +99,25 @@ in a `.env` file; see `.env.example`. The suite creates and deletes its own user
 orders, gift cards and webhooks, and uses the demo `admin` and `warehouse` accounts. Point
 it at your laptop or a CI stack, never at the public hosts.
 
+### In bug mode
+
+awesome-localstack has a training mode with planted defects for manual testers
+([Training stack with planted bugs](https://awesome.byst.re/docs/testers/bug-mode/)): the same
+images started with its `docker-compose.bugs.yml` overlay. The `planted` project holds one spec
+per planted defect, `tests/planted/bNN.spec.ts`. Each expects the correct behaviour on the
+normal stack, where it runs with everything else, and the defect on the bug-mode stack:
+
+```bash
+docker compose -f lightweight-docker-compose.yml -f docker-compose.bugs.yml up -d --wait
+E2E_MODE=bugs npx playwright test
+```
+
+With `E2E_MODE=bugs` only `stack-health` and `planted` run. `stack-health` reads the stack's
+mode from the frontend's `/config.js` and fails when it is not the mode `E2E_MODE` names
+(`normal` by default), so planted specs never pass against the wrong stack. The specs are
+the defects' answers, so a tester practising on the training stack should not read them first.
+CI runs both modes; only the normal report is published.
+
 ## How it is built
 
 ```
@@ -111,6 +130,7 @@ tests/setup/  stack-health: fails fast with one clear message when the stack is 
 tests/api/    one folder per feature, one spec per endpoint group
 tests/ui/     one folder per feature
 tests/journeys/  stories across all services
+tests/planted/   one spec per planted training defect, both modes
 bugs/         reports of product bugs the suite found
 ```
 

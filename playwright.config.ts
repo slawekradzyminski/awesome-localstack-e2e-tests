@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { APP_BASE_URL } from './test-config';
+import { APP_BASE_URL, BUG_MODE } from './test-config';
 
 /**
  * Three projects against one running awesome-localstack (http://localhost:8081 by default):
@@ -7,6 +7,10 @@ import { APP_BASE_URL } from './test-config';
  * - ui:       browser tests per feature, data prepared through the API
  * - journeys: cross-service stories that follow an order through backend, payment-service,
  *             the event feed, warehouse-service and webhooks
+ * - planted:  one spec per planted training defect (awesome-localstack bug mode). Each expects the
+ *             correct behaviour on the normal stack and the defect on the bug-mode stack
+ *             (E2E_MODE=bugs). The bug-mode stack runs only stack-health and planted: the other
+ *             projects assert correct behaviour everywhere.
  */
 export default defineConfig({
   testDir: './tests',
@@ -36,5 +40,6 @@ export default defineConfig({
       timeout: 180_000,
       use: { ...devices['Desktop Chrome'] },
     },
-  ],
+    { name: 'planted', testDir: './tests/planted', dependencies: ['stack-health'], use: { ...devices['Desktop Chrome'] } },
+  ].filter((project) => !BUG_MODE || project.name === 'stack-health' || project.name === 'planted'),
 });
