@@ -6,7 +6,7 @@ import type { DeliveryDto, DeliveryStatus } from '@models/delivery';
 import type { Shopper } from './shopper';
 import type { Parcels } from './tracking';
 
-// delivery-service learns about orders from the commerce events (feed every 5 s or the broker), so a
+// delivery-service learns about orders from the backend's event feed (polled every 5 s), so a
 // delivery appears and changes a few seconds after the order does.
 
 export const TRACKING_CODE = /^AWX\d{10}$/;
