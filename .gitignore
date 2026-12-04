@@ -1,6 +1,7 @@
 
 # Playwright
-node_modules/
+# No trailing slash: also ignores a node_modules symlink or file.
+node_modules
 /test-results/
 /playwright-report/
 /blob-report/
