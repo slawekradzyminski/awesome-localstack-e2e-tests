@@ -62,6 +62,21 @@ test.describe('public parcel tracking /track', { tag: ['@tracking'] }, () => {
     await expect(publicTrackingPage.timeline.currentStatus).toBeHidden();
   });
 
+  test('an invalid entry replaces the result of the previous lookup', async ({ publicTrackingPage }) => {
+    // given
+    await publicTrackingPage.goto();
+    await publicTrackingPage.track('0000000000');
+    await expect(publicTrackingPage.notFound).toBeVisible();
+
+    // when
+    await publicTrackingPage.track('abc!!');
+
+    // then
+    await expect(publicTrackingPage.inputError).toHaveText('Use letters and digits only');
+    await expect(publicTrackingPage.notFound).toBeHidden();
+    await expect(publicTrackingPage.result).toBeHidden();
+  });
+
   const invalidNumbers: [string, string, string][] = [
     ['an empty number', '   ', 'Enter a tracking number'],
     ['characters other than letters and digits', '1Z-999/AA', 'Use letters and digits only'],

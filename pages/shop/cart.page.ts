@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { BasePage } from '@pages/base.page';
+import { CartCouponPanel } from './cart-coupon.component';
 import { CartGiftCardPanel } from './cart-gift-card.component';
 import { CartLoyaltyPanel } from './cart-loyalty.component';
 import { TendersSummary } from './tenders-summary.component';
@@ -9,6 +10,7 @@ export class CartPage extends BasePage {
   readonly content: Locator;
   readonly total: Locator;
   readonly checkoutButton: Locator;
+  readonly coupon: CartCouponPanel;
   readonly giftCard: CartGiftCardPanel;
   readonly loyalty: CartLoyaltyPanel;
   readonly summary: TendersSummary;
@@ -18,6 +20,7 @@ export class CartPage extends BasePage {
     this.content = page.getByTestId('cart-content');
     this.total = page.getByTestId('cart-summary-total-price');
     this.checkoutButton = page.getByTestId('cart-checkout-button');
+    this.coupon = new CartCouponPanel(page);
     this.giftCard = new CartGiftCardPanel(page);
     this.loyalty = new CartLoyaltyPanel(page);
     this.summary = new TendersSummary(page, 'cart');

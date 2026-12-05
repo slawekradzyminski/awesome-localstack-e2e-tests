@@ -1,6 +1,7 @@
 import { test, expect } from '@fixtures';
 import { TEST_CARDS } from '@api/payments.client';
 import { OrderDetailsPage } from '@pages/shop/order-details.page';
+import { ASYNC_TIMEOUT } from '@config';
 
 test.describe('Order details payment panel', { tag: ['@payments'] }, () => {
   test('shows the latest attempt and every attempt with its status', async ({ shopper, orderDetailsPage }) => {
@@ -52,6 +53,30 @@ test.describe('Order details payment panel', { tag: ['@payments'] }, () => {
     // then
     await expect(orderDetailsPage.payment.status).toHaveText('Needs verification');
     await expect(orderDetailsPage.payment.card).toHaveText('Visa •••• 3220');
+  });
+
+  test('offers neither Pay now nor Cancel while a card payment is processing', { tag: '@slow' }, async ({ shopper, orderDetailsPage }) => {
+    // given a card that settles asynchronously (after 3 s on the CI stack, 10 s by default)
+    const { order } = await shopper.placeOrder(44.99);
+    const payment = await shopper.pay(order.id, TEST_CARDS.asyncSuccess);
+    expect(payment.status).toBe('PROCESSING');
+
+    // when
+    await orderDetailsPage.goto(order.id);
+
+    // then
+    await expect(orderDetailsPage.payment.processing).toHaveText('The card provider is still confirming the payment of $44.99. This page updates when it settles.');
+    await expect(orderDetailsPage.payment.payNowLink).toBeHidden();
+    await expect(orderDetailsPage.cancelButton).toBeHidden();
+
+    // when the provider captures the payment, the page follows without a reload
+    await shopper.waitForPaymentStatus(payment.id, 'CAPTURED');
+
+    // then
+    await expect(orderDetailsPage.status).toHaveText('PAID', { timeout: ASYNC_TIMEOUT });
+    await expect(orderDetailsPage.payment.status).toHaveText('Captured');
+    await expect(orderDetailsPage.payment.processing).toBeHidden();
+    await expect(orderDetailsPage.cancelButton).toBeHidden();
   });
 
   test('does not offer Pay now on a cancelled order', async ({ shopper, orderDetailsPage }) => {
