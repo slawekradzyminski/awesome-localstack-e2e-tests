@@ -13,6 +13,7 @@ export class PaymentPage extends BasePage {
   readonly giftCard: Locator;
   readonly points: Locator;
   readonly amountDue: Locator;
+  readonly amountDueLabel: Locator;
   readonly cardForm: CardForm;
   readonly threeDs: ThreeDsDialog;
   readonly processing: Locator;
@@ -40,6 +41,7 @@ export class PaymentPage extends BasePage {
     this.giftCard = page.getByTestId('payment-order-gift-card');
     this.points = page.getByTestId('payment-order-points');
     this.amountDue = page.getByTestId('payment-order-amount-due');
+    this.amountDueLabel = page.getByTestId('payment-order-amount-due-label');
     this.cardForm = new CardForm(page);
     this.threeDs = new ThreeDsDialog(page);
     this.processing = page.getByTestId('payment-processing');

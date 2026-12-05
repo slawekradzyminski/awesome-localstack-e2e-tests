@@ -68,7 +68,42 @@ test.describe('checkout and payment with a gift card and points', { tag: ['@gift
     // then
     await expect(paymentPage.cancelled).toHaveText('This order was cancelled, so there is nothing to pay.');
     await expect(paymentPage.points).toHaveText('−$3.00');
-    await expect(paymentPage.amountDue).toHaveText('$17.00');
+    await expect(paymentPage.amountDueLabel).toHaveText('Amount due');
+    await expect(paymentPage.amountDue).toHaveText('$0.00');
     expect((await shopper.loyaltyAccount()).balance).toBe(300);
+  });
+
+  test('the order page reconciles the total with the gift card and the card payment', async ({ shopper, admin, orderDetailsPage }) => {
+    // given a $19.99 order: $10.00 by gift card, $9.99 by card
+    const card = await admin.issueGiftCard({ amount: 10 });
+    await shopper.fillCart({ price: 19.99 });
+    await applyGiftCard(shopper, card.code);
+    const order = await shopper.checkout();
+    await shopper.payAndWaitForPaid(order.id);
+
+    // when
+    await orderDetailsPage.goto(order.id);
+
+    // then
+    await expect(orderDetailsPage.total).toHaveText('$19.99');
+    await expect(orderDetailsPage.tenders).toContainText(`Gift card ${card.code}`);
+    await expect(orderDetailsPage.giftCard).toHaveText('−$10.00');
+    await expect(orderDetailsPage.points).toBeHidden();
+    await expect(orderDetailsPage.cardLabel).toHaveText('Paid by card');
+    await expect(orderDetailsPage.cardAmount).toHaveText('$9.99');
+    await expect(orderDetailsPage.payment.amount).toHaveText('$9.99');
+  });
+
+  test('an order paid fully by card has no tender lines', async ({ shopper, orderDetailsPage }) => {
+    // given
+    const { order } = await shopper.placeOrder(25);
+    await shopper.payAndWaitForPaid(order.id);
+
+    // when
+    await orderDetailsPage.goto(order.id);
+
+    // then
+    await expect(orderDetailsPage.total).toHaveText('$25.00');
+    await expect(orderDetailsPage.tenders).toBeHidden();
   });
 });

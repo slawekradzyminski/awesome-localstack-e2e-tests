@@ -2,6 +2,32 @@ import { test, expect } from '@fixtures';
 import { TENDER_FIELDS, applyGiftCard, applyPoints, earnPoints, readCart } from '@support/tenders';
 
 test.describe('cart loyalty points panel', { tag: ['@loyalty'] }, () => {
+  test('says the applied points are not needed when a gift card then covers the total', async ({ shopper, admin, cartPage }) => {
+    // given 100 points applied to a $19.99 cart
+    await earnPoints(shopper, 150);
+    await shopper.fillCart({ price: 19.99 });
+    await applyPoints(shopper, 100);
+    const card = await admin.issueGiftCard({ amount: 50 });
+
+    // when a $50.00 gift card is applied on top
+    await applyGiftCard(shopper, card.code);
+    await cartPage.goto();
+
+    // then the gift card pays first, the points are kept but not redeemed, and the cart says so
+    await expect(cartPage.loyalty.unused).toHaveText('Your points are not needed: the gift card already covers the total, so no points will be redeemed.');
+    await expect(cartPage.loyalty.form).toBeHidden();
+    expect(await readCart(shopper)).toMatchObject({ giftCardAmount: 19.99, pointsRedeemed: 0, amountDue: 0 });
+
+    // when
+    await cartPage.loyalty.remove();
+
+    // then
+    await expect(cartPage.loyalty.nothingDue).toHaveText('Nothing is left to pay, so there is nothing to redeem points against.');
+    const cart = await readCart(shopper);
+    expect(cart).not.toHaveProperty('pointsRedeemed');
+    expect(cart).not.toHaveProperty('pointsAmount');
+  });
+
   test('a shopper without points sees a zero balance and the redemption minimum', async ({ shopper, cartPage }) => {
     // given
     await shopper.fillCart({ price: 20 });

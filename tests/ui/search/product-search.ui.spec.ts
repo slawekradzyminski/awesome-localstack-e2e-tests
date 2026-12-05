@@ -83,6 +83,19 @@ test.describe('product search page', { tag: ['@search'] }, () => {
     await expect(productSearchPage.productNames).toHaveCount(0);
   });
 
+  test('settles the result count after a rejected price range instead of searching forever', async ({ productSearchPage }) => {
+    // given
+    await productSearchPage.goto({ q: searchToken() });
+
+    // when
+    await productSearchPage.setPriceRange('100', '10');
+
+    // then
+    await expect(productSearchPage.minPriceError).toHaveText('Min: must not be greater than maxPrice');
+    await expect(productSearchPage.resultCount).toHaveText('Fix the filters to search');
+    await expect(productSearchPage.categoriesEmpty).toBeHidden();
+  });
+
   test('reports a malformed filter from the URL inline', async ({ productSearchPage }) => {
     // given
 

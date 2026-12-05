@@ -228,6 +228,8 @@ test.describe('Card payment page', { tag: ['@payments'] }, () => {
     // then
     await expect(paymentPage.alreadyPaid).toHaveText('This order is already paid.');
     await expect(paymentPage.cardForm.submitButton).toBeHidden();
+    await expect(paymentPage.amountDueLabel).toHaveText('Paid by card');
+    await expect(paymentPage.amountDue).toHaveText('$20.00');
   });
 
   test('shows a cancelled order without the card form', async ({ shopper, paymentPage }) => {
@@ -241,6 +243,8 @@ test.describe('Card payment page', { tag: ['@payments'] }, () => {
     // then
     await expect(paymentPage.cancelled).toHaveText('This order was cancelled, so there is nothing to pay.');
     await expect(paymentPage.cardForm.submitButton).toBeHidden();
+    await expect(paymentPage.amountDueLabel).toHaveText('Amount due');
+    await expect(paymentPage.amountDue).toHaveText('$0.00');
   });
 
   test('shows an order a gift card covers in full as nothing left to pay', async ({ shopper, admin, paymentPage }) => {

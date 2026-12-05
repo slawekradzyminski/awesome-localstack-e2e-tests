@@ -3,15 +3,18 @@ import { DeliveriesClient } from '@api/deliveries.client';
 import { Deliveries, deliveriesOf } from '@support/deliveries';
 
 test.describe('GET /api/v1/orders/{orderId}/delivery - access', { tag: ['@deliveries', '@security', '@slow'] }, () => {
-  test('another customer gets 403', async ({ shopper, otherShopper }) => {
+  test('another customer gets 404, as for an order that does not exist', async ({ shopper, otherShopper }) => {
     // given
-    const { orderId } = await Deliveries.booked(shopper);
+    const { orderId, delivery } = await Deliveries.booked(shopper);
 
     // when
-    const response = await deliveriesOf(otherShopper).ofOrder(orderId);
+    const byOrder = await deliveriesOf(otherShopper).ofOrder(orderId);
+    const byId = await deliveriesOf(otherShopper).byId(delivery.id);
 
-    // then
-    await expect(response).toHaveStatus(403);
+    // then: a 403 would confirm that the other customer's order exists
+    await expect(byOrder).toHaveStatus(404);
+    expect(await byOrder.json()).toEqual({ message: 'Delivery not found' });
+    await expect(byId).toHaveStatus(404);
   });
 
   test('an anonymous caller gets 401', async ({ api, shopper }) => {

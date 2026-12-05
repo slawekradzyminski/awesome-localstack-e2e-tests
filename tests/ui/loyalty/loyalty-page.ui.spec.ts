@@ -18,6 +18,25 @@ test.describe('loyalty account page', { tag: ['@loyalty'] }, () => {
     await expect(loyaltyPage.history.table).toBeHidden();
   });
 
+  test('shows the earning rule and every amount in the display currency', async ({ shopper, admin, loyaltyPage, currencySelector }) => {
+    // given 175 points and a $30.01 gift card; EUR (1 EUR = 1.08 USD) is seeded
+    await earnPoints(shopper, 175);
+    const card = await admin.issueGiftCard({ amount: 30.01 });
+    await loyaltyPage.goto();
+    await expect(loyaltyPage.value).toHaveText('$1.75');
+    await expect(loyaltyPage.earningRule).toHaveText('Paid orders earn 1 point per full $1.00, including the part paid with a gift card. The part paid with points earns none.');
+
+    // when
+    await currencySelector.choose('EUR');
+    await loyaltyPage.checker.check(card.code);
+
+    // then: 1.75 / 1.08 = 1.62, 1 / 1.08 = 0.93, 30.01 / 1.08 = 27.79
+    await expect(loyaltyPage.value).toHaveText('€1.62');
+    await expect(loyaltyPage.nextTier).toHaveText('825 more lifetime points to reach Silver. 100 points = €0.93 at checkout.');
+    await expect(loyaltyPage.earningRule).toContainText('1 point per full €0.93');
+    await expect(loyaltyPage.checker.balance).toHaveText('€27.79');
+  });
+
   test('points earned on a paid order appear in the balance and the history', async ({ shopper, loyaltyPage }) => {
     // given
     const order = await earnPoints(shopper, 40);

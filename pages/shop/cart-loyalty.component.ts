@@ -13,6 +13,8 @@ export class CartLoyaltyPanel {
   readonly validation: Locator;
   readonly preview: Locator;
   readonly applied: Locator;
+  readonly unused: Locator;
+  readonly nothingDue: Locator;
   readonly redeemed: Locator;
   readonly removeButton: Locator;
   readonly error: Locator;
@@ -29,6 +31,8 @@ export class CartLoyaltyPanel {
     this.validation = page.getByTestId('cart-loyalty-validation');
     this.preview = page.getByTestId('cart-loyalty-preview');
     this.applied = page.getByTestId('cart-loyalty-applied');
+    this.unused = page.getByTestId('cart-loyalty-unused-message');
+    this.nothingDue = page.getByTestId('cart-loyalty-nothing-due');
     this.redeemed = page.getByTestId('cart-loyalty-redeemed');
     this.removeButton = page.getByTestId('cart-loyalty-remove');
     this.error = page.getByTestId('cart-loyalty-error');

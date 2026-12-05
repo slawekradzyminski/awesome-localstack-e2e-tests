@@ -12,6 +12,7 @@ export class ProductSearchPage extends BasePage {
   readonly sortSelect: Locator;
   readonly title: Locator;
   readonly summary: Locator;
+  readonly resultCount: Locator;
   readonly allCategoriesButton: Locator;
   readonly categoriesEmpty: Locator;
   readonly minPrice: Locator;
@@ -43,6 +44,7 @@ export class ProductSearchPage extends BasePage {
     this.sortSelect = page.getByTestId('product-sort');
     this.title = page.getByTestId('product-list-title');
     this.summary = page.getByTestId('product-search-summary');
+    this.resultCount = page.getByTestId('products-count-summary');
     this.allCategoriesButton = page.getByTestId('products-category-all');
     this.categoriesEmpty = page.getByTestId('products-categories-empty');
     this.minPrice = page.getByTestId('product-min-price');

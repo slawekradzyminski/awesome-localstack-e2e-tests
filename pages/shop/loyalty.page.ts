@@ -11,6 +11,7 @@ export class LoyaltyPage extends BasePage {
   readonly tier: Locator;
   readonly lifetime: Locator;
   readonly nextTier: Locator;
+  readonly earningRule: Locator;
   readonly accountLoading: Locator;
   readonly accountError: Locator;
   readonly history: LoyaltyHistory;
@@ -24,6 +25,7 @@ export class LoyaltyPage extends BasePage {
     this.tier = page.getByTestId('loyalty-tier');
     this.lifetime = page.getByTestId('loyalty-lifetime');
     this.nextTier = page.getByTestId('loyalty-next-tier');
+    this.earningRule = page.getByTestId('loyalty-earning-rule');
     this.accountLoading = page.getByTestId('loyalty-account-loading');
     this.accountError = page.getByTestId('loyalty-account-error');
     this.history = new LoyaltyHistory(page);
