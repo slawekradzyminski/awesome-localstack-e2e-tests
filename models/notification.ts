@@ -3,7 +3,8 @@ import type { PageDto } from './page';
 // notification-service 1.0.0: commerce emails rendered from notification.requested feed events.
 export type NotificationTemplate =
   | 'PAYMENT_RECEIVED' | 'PAYMENT_FAILED' | 'BACK_IN_STOCK' | 'ORDER_SHIPPED' | 'ORDER_DELIVERED' | 'RETURN_UPDATED'
-  | 'SHIPMENT_OUT_FOR_DELIVERY' | 'SHIPMENT_DELIVERY_FAILED' | 'LOYALTY_POINTS_EARNED' | 'GIFT_CARD_ISSUED';
+  | 'SHIPMENT_OUT_FOR_DELIVERY' | 'SHIPMENT_DELIVERY_FAILED' | 'LOYALTY_POINTS_EARNED' | 'GIFT_CARD_ISSUED'
+  | 'ORDER_CANCELLED';
 
 export type NotificationEmailStatus = 'QUEUED' | 'SENT' | 'FAILED';
 
