@@ -186,6 +186,10 @@ jobs:
           - { mode: bugs, artifact: playwright-report-bugs, retention: 7 }
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      # Only to delete this run's own Pages artifact before a second upload.
+      actions: write
     env:
       PUBLISH: ${{ matrix.mode == 'normal' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (inputs.localstack_ref || 'main') == 'main' }}
     steps:
@@ -236,6 +240,16 @@ jobs:
           name: ${{ matrix.artifact }}
           path: playwright-report/
           retention-days: ${{ matrix.retention }}
+
+      # A re-run keeps the Pages artifact of the earlier attempt, and deploy-pages refuses to
+      # choose between two of one name.
+      - name: Remove the Pages artifact of an earlier attempt
+        if: env.PUBLISH == 'true' && github.run_attempt > 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq '.artifacts[].id' |
+            xargs -r -I{} gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/{}"
 
       - uses: actions/upload-pages-artifact@v5.0.1
         if: env.PUBLISH == 'true'
